@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mia's Fortune Hut</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600&display=swap');
+:root{--bg:#06090F;--surf:#0D1420;--card-bg:#111B2E;--border:#1E3050;--ice:#7DD3FC;--ice-dim:#3B82F6;--gold:#F59E0B;--gold-dk:#92400E;--frost:#E0F2FE;--muted:#4B6A8A;--c0:#94A3B8;--c1:#4ADE80;--c2:#60A5FA;--c3:#C084FC;--c4:#F59E0B;--red:#F87171;--green:#4ADE80;--purple:#C084FC;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--frost);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.flake{position:absolute;top:-14px;color:rgba(125,211,252,.1);animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
+.app{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:16px 12px 48px;}
+header{text-align:center;margin-bottom:16px;}
+header h1{font-family:'Cinzel',serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:900;background:linear-gradient(135deg,#A78BFA 0%,#fff 50%,#F59E0B 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+header p{color:var(--muted);font-size:.78rem;margin-top:4px;}
+.social-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;}
+.social-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:50px;font-family:'Inter',sans-serif;font-size:.76rem;font-weight:700;text-decoration:none;transition:all .2s;letter-spacing:.02em;border:2px solid;}
+.social-btn:hover{transform:translateY(-2px);}
+.btn-yt{background:linear-gradient(135deg,#1A0000,#2D0000);border-color:#EF4444;color:#FCA5A5;}
+.btn-yt:hover{background:linear-gradient(135deg,#2D0000,#450000);box-shadow:0 0 20px rgba(239,68,68,.55);}
+.btn-dc{background:linear-gradient(135deg,#0D0E2A,#151630);border-color:#5865F2;color:#A5B4FC;}
+.btn-dc:hover{background:linear-gradient(135deg,#151630,#1E2048);box-shadow:0 0 20px rgba(88,101,242,.55);}
+.social-btn svg{width:17px;height:17px;flex-shrink:0;}
+.tabs{display:flex;gap:4px;background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:14px;}
+.tab{flex:1;padding:8px 6px;border:none;border-radius:7px;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.04em;}
+.tab.active{background:#1A0A2E;color:#C4B5FD;border:1px solid #4C1D95;}
+.panel{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.ptitle{font-family:'Cinzel',serif;font-size:.67rem;font-weight:700;color:var(--ice-dim);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.two-col{display:grid;grid-template-columns:1fr 258px;gap:12px;}
+@media(max-width:720px){.two-col{grid-template-columns:1fr;}}
+
+/* ===== MIA GAME WINDOW ===== */
+.mia-window{border-radius:14px;overflow:hidden;border:2px solid #4C1D95;box-shadow:0 0 50px rgba(109,40,217,.4),0 0 100px rgba(109,40,217,.15);}
+
+/* Title bar */
+.mia-titlebar{background:linear-gradient(180deg,#1E0B3E 0%,#140828 100%);padding:10px 14px 8px;border-bottom:2px solid #3B0764;}
+.mia-titlebar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.mia-title{font-family:'Cinzel',serif;font-size:1rem;font-weight:900;color:#F3E8FF;letter-spacing:.01em;}
+.mia-info-btn{width:24px;height:24px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:5px;color:white;font-weight:700;font-size:.75rem;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.mia-titlebar-bot{display:flex;align-items:center;justify-content:space-between;}
+.mia-timer-row{display:flex;align-items:center;gap:5px;font-size:.72rem;color:#C4B5FD;}
+.mia-clock-icon{width:18px;height:18px;border-radius:50%;background:rgba(251,191,36,.2);border:1.5px solid #F59E0B;display:flex;align-items:center;justify-content:center;font-size:.55rem;}
+.mia-token-row{display:flex;align-items:center;gap:6px;}
+.mia-card-icon{font-size:.9rem;}
+.mia-token-count{font-size:.9rem;font-weight:700;color:#FDE68A;}
+.mia-plus-btn{width:20px;height:20px;border-radius:50%;background:#16A34A;border:none;color:white;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0;font-weight:700;}
+
+/* Notification strip */
+.mia-notif-strip{background:#0D0520;border-bottom:1px solid #2D1060;padding:5px 12px;display:flex;align-items:center;gap:10px;}
+.notif-badge{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.07);border:1px solid rgba(109,40,217,.4);border-radius:5px;padding:2px 7px;font-size:.62rem;color:#C4B5FD;font-weight:600;}
+.chest-item{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.chest-item .cicon{font-size:1.3rem;}
+.chest-item .clabel{font-size:.56rem;color:#6B7280;}
+.card-box-item{font-size:1.1rem;position:relative;}
+.card-box-item::after{content:'';width:7px;height:7px;background:#EF4444;border-radius:50%;position:absolute;top:-2px;right:-2px;}
+.strip-right{margin-left:auto;font-size:.65rem;color:#7C3AED;}
+
+/* Scene */
+.mia-scene{
+  position:relative;height:280px;overflow:hidden;
+  background:
+    repeating-linear-gradient(0deg,transparent 0,transparent 33px,rgba(0,0,0,.18) 33px,rgba(0,0,0,.18) 35px),
+    repeating-linear-gradient(90deg,transparent 0,transparent 44px,rgba(0,0,0,.14) 44px,rgba(0,0,0,.14) 46px),
+    linear-gradient(180deg,#1C073A 0%,#13042A 40%,#0D0220 100%);
+}
+
+/* Curtains */
+.curtain{position:absolute;top:0;bottom:0;width:26%;z-index:4;}
+.curtain-l{
+  left:0;
+  background:linear-gradient(90deg,#2D0057 0%,#5B21B6 35%,#7C3AED 60%,rgba(109,40,217,.5) 80%,transparent 100%);
+}
+.curtain-r{
+  right:0;
+  background:linear-gradient(270deg,#2D0057 0%,#5B21B6 35%,#7C3AED 60%,rgba(109,40,217,.5) 80%,transparent 100%);
+}
+/* Curtain fold lines */
+.curtain-l::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0,transparent 22px,rgba(0,0,0,.14) 22px,rgba(0,0,0,.14) 23px);}
+.curtain-r::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0,transparent 22px,rgba(0,0,0,.14) 22px,rgba(0,0,0,.14) 23px);}
+/* Curtain top gather */
+.curtain-l::before{content:'';position:absolute;top:0;left:0;right:0;height:18px;background:rgba(109,40,217,.4);border-radius:0 0 50% 0;}
+.curtain-r::before{content:'';position:absolute;top:0;left:0;right:0;height:18px;background:rgba(109,40,217,.4);border-radius:0 0 0 50%;}
+
+/* Side decorations (star ornaments) */
+.side-deco{position:absolute;z-index:5;top:38%;font-size:1.4rem;color:rgba(196,181,253,.55);filter:drop-shadow(0 0 6px #7C3AED);}
+.side-deco.l{left:19%;}
+.side-deco.r{right:19%;}
+
+/* Moon */
+.scene-moon{position:absolute;top:10px;right:21%;z-index:5;font-size:1rem;color:rgba(196,181,253,.6);filter:drop-shadow(0 0 5px #A78BFA);}
+
+/* Candles */
+.candles{position:absolute;bottom:0;z-index:5;display:flex;align-items:flex-end;gap:10px;}
+.candles.left{left:5%;}
+.candles.right{right:5%;}
+.candle{display:flex;flex-direction:column;align-items:center;}
+.candle .flame{font-size:.7rem;animation:flicker 1.5s ease-in-out infinite alternate;}
+@keyframes flicker{0%{transform:scaleY(1);}100%{transform:scaleY(1.15) translateX(1px);}}
+.candle .wax{background:linear-gradient(180deg,#E5E7EB,#C8CCD0);border-radius:2px 2px 0 0;}
+.candle .base{width:9px;height:5px;background:#9CA3AF;border-radius:1px;}
+
+/* Star circle */
+.star-circle-wrap{position:absolute;left:50%;top:48%;transform:translate(-50%,-52%);z-index:3;width:200px;height:200px;}
+.star-circle-bg{width:200px;height:200px;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,rgba(248,250,252,.18) 0%,rgba(186,230,253,.12) 35%,rgba(147,197,253,.05) 65%,transparent 100%);border:1.5px solid rgba(186,230,253,.28);position:relative;display:flex;align-items:center;justify-content:center;}
+/* Outer ring glow */
+.star-circle-bg::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(147,197,253,.12);}
+
+/* Crystal */
+.crystal-wrap{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.crystal-cube{
+  width:58px;height:58px;border-radius:10px;
+  background:radial-gradient(circle at 30% 25%,#FEF3C7 0%,#F97316 18%,#EF4444 40%,#B91C1C 68%,#7F1D1D 100%);
+  transform:rotate(12deg);
+  box-shadow:0 0 28px rgba(249,115,22,.75),0 0 56px rgba(239,68,68,.35),inset 0 -5px 12px rgba(0,0,0,.3);
+  position:relative;overflow:hidden;
+}
+.crystal-cube::after{content:'';position:absolute;top:8%;left:10%;width:32%;height:18%;background:rgba(255,255,255,.4);border-radius:50%;filter:blur(2px);}
+.crystal-txt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);font-family:'Cinzel',serif;font-size:.75rem;font-weight:900;color:white;text-shadow:0 1px 8px rgba(0,0,0,.8),0 0 12px rgba(255,200,100,.6);white-space:nowrap;}
+.crystal-label{background:rgba(91,33,182,.55);border-radius:4px;padding:1px 7px;font-size:.65rem;font-weight:700;color:#E9D5FF;}
+
+/* Reset zone */
+.mia-reset-zone{background:linear-gradient(180deg,#0F0522 0%,#0B0418 100%);padding:9px 14px 11px;display:flex;align-items:center;justify-content:center;gap:16px;border-bottom:1px solid #1D0D40;}
+.reset-btn{
+  background:linear-gradient(135deg,#7C3AED 0%,#6D28D9 50%,#5B21B6 100%);
+  border:2px solid #A78BFA;border-radius:50px;color:#F3E8FF;
+  font-family:'Cinzel',serif;font-size:.85rem;font-weight:700;
+  padding:9px 32px;cursor:pointer;text-align:center;line-height:1.4;
+  box-shadow:0 0 20px rgba(124,58,237,.6),0 4px 14px rgba(0,0,0,.5);
+  transition:all .18s;min-width:150px;
+}
+.reset-btn:hover:not(:disabled){box-shadow:0 0 32px rgba(124,58,237,.9),0 4px 14px rgba(0,0,0,.5);}
+.reset-btn:disabled{opacity:.32;cursor:not-allowed;}
+.reset-btn .rb1{font-size:.88rem;}
+.reset-btn .rb2{font-size:.72rem;color:#C4B5FD;font-family:'Inter',sans-serif;font-weight:600;}
+.gem-deco{font-size:1.4rem;filter:drop-shadow(0 0 7px rgba(167,139,250,.75));color:#A78BFA;}
+
+/* Cost bar */
+.mia-cost-bar{background:#09030F;border-bottom:1px solid #1A0834;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.76rem;color:#9CA3AF;}
+.mia-cost-bar strong{color:#E9D5FF;}
+.cost-divider{width:1px;height:20px;background:rgba(109,40,217,.35);}
+
+/* ORB SECTION */
+.mia-orbs{background:linear-gradient(180deg,#0B0218 0%,#080115 100%);padding:14px 12px 18px;}
+.orb-row{display:flex;justify-content:center;gap:9px;margin-bottom:9px;}
+.orb-row:last-child{margin-bottom:0;position:relative;}
+
+/* THE ORB */
+.orb{
+  width:82px;height:82px;border-radius:50%;cursor:pointer;position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 27% 22%,
+      rgba(255,255,255,.95) 0%,
+      rgba(243,232,255,.88) 6%,
+      rgba(216,180,254,.75) 13%,
+      #A855F7 24%,
+      #7C3AED 40%,
+      #6D28D9 56%,
+      #4C1D95 72%,
+      #2E1065 88%,
+      #190838 100%
+    );
+  box-shadow:
+    0 0 32px rgba(139,92,246,.8),
+    0 0 64px rgba(109,40,217,.4),
+    0 0 96px rgba(88,28,220,.15),
+    0 10px 30px rgba(0,0,0,.85),
+    inset 0 -10px 20px rgba(0,0,0,.4);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.orb::after{content:'';position:absolute;top:10%;left:16%;width:30%;height:16%;background:rgba(255,255,255,.25);border-radius:50%;filter:blur(4px);}
+.orb:hover:not(.orb-open){
+  transform:scale(1.1) translateY(-4px);
+  box-shadow:0 0 44px rgba(168,85,247,1),0 0 80px rgba(139,92,246,.5),0 0 120px rgba(109,40,217,.2),0 14px 36px rgba(0,0,0,.85);
+}
+.orb:active:not(.orb-open){transform:scale(1.04);}
+.orb.orb-open{border-radius:10px;cursor:default;overflow:visible;background:none;box-shadow:none;}
+.orb.orb-open::after{display:none;}
+.prize-card{width:82px;height:82px;border-radius:10px;border:2px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) forwards;}
+@keyframes popIn{0%{transform:scale(.1) rotate(18deg);opacity:0;}65%{transform:scale(1.1) rotate(-4deg);opacity:1;}100%{transform:scale(1) rotate(0);opacity:1;}}
+.prize-card.t0{background:#0C1620;border-color:var(--c0);}
+.prize-card.t1{background:#061409;border-color:var(--c1);box-shadow:0 0 12px rgba(74,222,128,.3);}
+.prize-card.t2{background:#060B17;border-color:var(--c2);box-shadow:0 0 14px rgba(96,165,250,.35);}
+.prize-card.t3{background:#0D0614;border-color:var(--c3);box-shadow:0 0 16px rgba(192,132,252,.4);}
+.prize-card.t4{background:#120800;border-color:var(--c4);box-shadow:0 0 26px rgba(245,158,11,.65);}
+.prize-card.tm{background:#0A0514;border-color:#F59E0B;border-style:dashed;box-shadow:0 0 16px rgba(245,158,11,.45);}
+.pc-emoji{font-size:1.2rem;}
+.pc-name{font-size:.4rem;font-weight:600;text-align:center;line-height:1.3;color:var(--frost);}
+.pc-tag{font-size:.38rem;padding:1px 4px;border-radius:3px;font-weight:700;margin-top:1px;background:rgba(245,158,11,.15);color:var(--gold);}
+/* Magnify icon bottom-right of last row */
+.orb-search{position:absolute;right:4px;bottom:2px;font-size:1.3rem;opacity:.6;cursor:pointer;filter:drop-shadow(0 0 4px rgba(0,0,0,.6));}
+
+/* Action buttons */
+.mia-actions{background:#070111;border-top:1px solid #160830;padding:9px 12px;display:flex;gap:7px;}
+.btn{flex:1;padding:9px;border:1px solid;border-radius:8px;font-family:'Inter',sans-serif;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .17s;text-transform:uppercase;letter-spacing:.04em;}
+.btn:disabled{opacity:.3;cursor:not-allowed;}
+.btn-draw{background:linear-gradient(135deg,#1E3A5F,#0D2040);border-color:var(--ice-dim);color:var(--ice);}
+.btn-draw:hover:not(:disabled){box-shadow:0 0 14px rgba(59,130,246,.4);}
+.btn-auto{background:linear-gradient(135deg,#1A0E2A,#0C0716);border-color:#7C3AED;color:var(--purple);}
+.btn-auto:hover:not(:disabled){box-shadow:0 0 14px rgba(192,132,252,.4);}
+
+/* Mult banner */
+.mult-strip{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.22);border-radius:7px;padding:7px 10px;display:flex;align-items:center;gap:7px;font-size:.71rem;color:var(--gold);margin-bottom:8px;}
+.mult-strip.hidden{display:none;}
+.mult-strip .mbig{font-family:'Cinzel',serif;font-size:1rem;font-weight:900;}
+
+/* Sidebar */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(30,48,80,.4);font-size:.73rem;}
+.stat-row:last-child{border-bottom:none;}
+.sk{color:var(--muted);}.sv{font-weight:600;}
+.sv.gold{color:var(--gold);}.sv.ice{color:var(--ice);}.sv.grn{color:var(--green);}.sv.pur{color:var(--purple);}
+.cost-tbl{width:100%;border-collapse:collapse;font-size:.62rem;margin-top:6px;}
+.cost-tbl th,.cost-tbl td{padding:3px 4px;text-align:center;border:1px solid var(--border);}
+.cost-tbl th{background:rgba(30,48,80,.4);color:var(--muted);}
+.cost-tbl .cur{background:rgba(109,40,217,.2);color:#C4B5FD;font-weight:700;}
+.rev-log{background:var(--card-bg);border:1px solid var(--border);border-radius:7px;padding:8px 10px;height:78px;overflow-y:auto;font-size:.67rem;display:flex;flex-direction:column;gap:3px;}
+.log-row{display:flex;align-items:center;gap:5px;}
+.lbadge{font-size:.55rem;padding:1px 4px;border-radius:3px;font-weight:700;flex-shrink:0;}
+.lb0{background:rgba(148,163,184,.15);color:var(--c0);}.lb1{background:rgba(74,222,128,.15);color:var(--c1);}
+.lb2{background:rgba(96,165,250,.15);color:var(--c2);}.lb3{background:rgba(192,132,252,.15);color:var(--c3);}
+.lb4{background:rgba(245,158,11,.15);color:var(--c4);}.lbM{background:rgba(245,158,11,.2);color:var(--gold);}
+.coin-btns{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
+.cbtn{padding:5px 10px;border-radius:6px;font-size:.65rem;font-weight:600;cursor:pointer;border:1px solid;transition:all .15s;}
+.cbtn-pur{background:rgba(109,40,217,.15);border-color:#5B21B6;color:#C4B5FD;}
+.cbtn-gold{background:rgba(245,158,11,.1);border-color:var(--gold-dk);color:var(--gold);}
+.hint{font-size:.6rem;color:var(--muted);line-height:1.5;margin-top:4px;}
+.slbl{font-family:'Cinzel',serif;font-size:.65rem;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin:10px 0 6px;display:flex;align-items:center;gap:6px;}
+.slbl::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* OPTIMIZER */
+.opt-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;align-items:end;}
+@media(max-width:600px){.opt-controls{grid-template-columns:1fr 1fr;}}
+.opt-controls label{font-size:.69rem;color:var(--muted);display:block;margin-bottom:3px;}
+.opt-controls input{width:100%;background:var(--card-bg);border:1px solid var(--border);border-radius:7px;color:var(--frost);padding:8px 10px;font-size:.8rem;font-family:'Inter',sans-serif;}
+.prog-wrap{background:var(--card-bg);border:1px solid var(--border);border-radius:6px;overflow:hidden;height:8px;margin:9px 0;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#7C3AED,#A78BFA);transition:width .2s;width:0%;}
+.prog-lbl{font-size:.65rem;color:var(--muted);text-align:center;margin-bottom:7px;}
+.best-banner{background:linear-gradient(135deg,#1C1000,#0A0600);border:1px solid var(--gold-dk);border-radius:10px;padding:12px 16px;margin-bottom:12px;display:none;}
+.best-banner h3{font-family:'Cinzel',serif;font-size:.67rem;color:var(--gold-dk);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.best-banner .bname{font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:3px;}
+.best-banner .bsub{font-size:.7rem;color:var(--muted);}
+.strat-pills{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+@media(max-width:500px){.strat-pills{grid-template-columns:1fr;}}
+.spill{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.spill h4{font-size:.69rem;color:var(--ice);font-weight:700;margin-bottom:3px;}
+.spill p{font-size:.61rem;color:var(--muted);line-height:1.45;}
+.chart-scroll{overflow-x:auto;padding-bottom:28px;margin-top:8px;}
+.chart-bars{display:flex;gap:4px;align-items:flex-end;min-height:150px;padding:0 2px;}
+.cbar-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:36px;}
+.cbar{width:100%;border-radius:4px 4px 0 0;position:relative;min-height:2px;}
+.cbar.best-bar{box-shadow:0 0 12px rgba(74,222,128,.4);}
+.cbar-val{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:.52rem;white-space:nowrap;font-weight:700;}
+.cbar-lbl{font-size:.5rem;color:var(--muted);text-align:center;white-space:nowrap;transform:rotate(-35deg);transform-origin:top left;margin-top:3px;width:36px;}
+.tbl-wrap{overflow-x:auto;margin-top:10px;}
+.atbl{width:100%;border-collapse:collapse;font-size:.69rem;}
+.atbl th,.atbl td{padding:7px 8px;text-align:center;border:1px solid var(--border);}
+.atbl th{background:rgba(30,48,80,.55);color:var(--muted);font-weight:600;cursor:pointer;user-select:none;white-space:nowrap;}
+.atbl th.sorted-asc::after{content:' \u2191';}.atbl th.sorted-desc::after{content:' \u2193';}
+.atbl tr:nth-child(even){background:rgba(13,20,32,.5);}
+.atbl .best-row{background:rgba(74,222,128,.07)!important;color:var(--green);}
+.atbl .best-row td{font-weight:700;}
+.atbl .imp-row{background:rgba(248,113,113,.05)!important;color:var(--red);font-style:italic;}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--surf);border:1px solid var(--border);padding:8px 16px;border-radius:8px;font-size:.74rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap;}
+#toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="app">
+<header>
+  <h1>Mia's Fortune Hut</h1>
+  <p>Whiteout Survival &nbsp;&middot;&nbsp; Live Simulator &amp; Strategy Optimizer</p>
+  <div class="social-bar">
+    <a class="social-btn btn-yt" href="https://www.youtube.com/c/ShieldGamingEsports" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      Shield Gaming Esports
+    </a>
+    <a class="social-btn btn-dc" href="https://discord.gg/E76Fb4bYku" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+      Join Discord
+    </a>
+  </div>
+</header>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('play')">&#x1F52E; Play</button>
+  <button class="tab" onclick="switchTab('optimize')">&#x1F4CA; Optimizer</button>
+  <button class="tab" onclick="switchTab('guide')">&#x1F4D6; Guide</button>
+</div>
+
+<!-- PLAY TAB -->
+<div id="tab-play">
+<div class="two-col">
+<div>
+  <div class="mult-strip hidden" id="multPending">
+    <span>&#x26A1; Pending Multiplier:</span>
+    <span class="mbig" id="multBadge">&times;2</span>
+    <span style="color:var(--muted);font-size:.62rem">&mdash; applies to next prize drawn</span>
+  </div>
+
+  <div class="mia-window">
+
+    <!-- Title bar -->
+    <div class="mia-titlebar">
+      <div class="mia-titlebar-top">
+        <span class="mia-title">Mia's Fortune Hut</span>
+        <div class="mia-info-btn">!</div>
+      </div>
+      <div class="mia-titlebar-bot">
+        <div class="mia-timer-row">
+          <div class="mia-clock-icon">&#x23F1;</div>
+          <span id="p-timer">18:00:00</span>
+        </div>
+        <div class="mia-token-row">
+          <span class="mia-card-icon">&#x1F3B4;</span>
+          <span class="mia-token-count" id="p-tokens">100</span>
+          <button class="mia-plus-btn" onclick="addTokens(50)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification strip -->
+    <div class="mia-notif-strip">
+      <div class="notif-badge">&#x2630; 2!</div>
+      <div class="chest-item"><span class="cicon">&#x1F5C3;</span><span class="clabel"><span id="p-gp">0</span>/20</span></div>
+      <div class="card-box-item">&#x1F4E6;</div>
+      <div class="strip-right">Round <strong id="p-round" style="color:#E9D5FF">1</strong> &nbsp;|&nbsp; Left: <strong id="p-remaining" style="color:#E9D5FF">10</strong></div>
+    </div>
+
+    <!-- Scene -->
+    <div class="mia-scene">
+      <!-- Curtains -->
+      <div class="curtain curtain-l"></div>
+      <div class="curtain curtain-r"></div>
+
+      <!-- Side decorations -->
+      <div class="side-deco l">&#x25C7;</div>
+      <div class="side-deco r">&#x25C7;</div>
+      <div class="scene-moon">&#x263D;</div>
+
+      <!-- Candles left -->
+      <div class="candles left">
+        <div class="candle">
+          <div class="flame">&#x1F525;</div>
+          <div class="wax" style="width:5px;height:40px;"></div>
+          <div class="base"></div>
+        </div>
+        <div class="candle" style="margin-bottom:10px">
+          <div class="flame">&#x1F525;</div>
+          <div class="wax" style="width:5px;height:24px;"></div>
+          <div class="base"></div>
+        </div>
+      </div>
+
+      <!-- Candles right -->
+      <div class="candles right">
+        <div class="candle" style="margin-bottom:10px">
+          <div class="flame">&#x1F525;</div>
+          <div class="wax" style="width:5px;height:24px;"></div>
+          <div class="base"></div>
+        </div>
+        <div class="candle">
+          <div class="flame">&#x1F525;</div>
+          <div class="wax" style="width:5px;height:40px;"></div>
+          <div class="base"></div>
+        </div>
+      </div>
+
+      <!-- Star circle + Mia SVG -->
+      <div class="star-circle-wrap">
+        <div class="star-circle-bg">
+          <!-- Web/star SVG background -->
+          <svg style="position:absolute;inset:0;width:100%;height:100%;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="glowGrad" cx="50%" cy="44%" r="50%">
+                <stop offset="0%" stop-color="rgba(248,250,252,0.22)"/>
+                <stop offset="40%" stop-color="rgba(186,230,253,0.1)"/>
+                <stop offset="100%" stop-color="rgba(147,197,253,0)"/>
+              </radialGradient>
+            </defs>
+            <circle cx="100" cy="100" r="96" fill="url(#glowGrad)" stroke="rgba(186,230,253,0.3)" stroke-width="1.5"/>
+            <g stroke="rgba(147,197,253,0.45)" stroke-width="1.2" fill="none">
+              <line x1="100" y1="100" x2="100" y2="8"/>
+              <line x1="100" y1="100" x2="174" y2="54"/>
+              <line x1="100" y1="100" x2="174" y2="146"/>
+              <line x1="100" y1="100" x2="100" y2="192"/>
+              <line x1="100" y1="100" x2="26" y2="146"/>
+              <line x1="100" y1="100" x2="26" y2="54"/>
+              <polygon points="100,20 168,60 168,140 100,180 32,140 32,60" stroke-width="0.9" stroke="rgba(147,197,253,0.22)"/>
+              <polygon points="100,44 144,69 144,131 100,156 56,131 56,69" stroke-width="0.8" stroke="rgba(147,197,253,0.16)"/>
+            </g>
+            <g fill="rgba(196,181,253,0.7)">
+              <circle cx="100" cy="8" r="2.8"/><circle cx="174" cy="54" r="2.8"/><circle cx="174" cy="146" r="2.8"/>
+              <circle cx="100" cy="192" r="2.8"/><circle cx="26" cy="146" r="2.8"/><circle cx="26" cy="54" r="2.8"/>
+            </g>
+          </svg>
+
+          <!-- Mia character SVG -->
+          <svg style="position:relative;z-index:2;width:190px;height:175px;" viewBox="0 0 190 175" xmlns="http://www.w3.org/2000/svg">
+            <!-- Hair back -->
+            <ellipse cx="95" cy="54" rx="27" ry="29" fill="#F472B6"/>
+            <!-- Hair sides poof -->
+            <ellipse cx="69" cy="60" rx="13" ry="20" fill="#EC4899"/>
+            <ellipse cx="121" cy="60" rx="13" ry="20" fill="#EC4899"/>
+            <!-- Hair top poof -->
+            <ellipse cx="95" cy="34" rx="21" ry="16" fill="#F472B6"/>
+            <!-- Face -->
+            <ellipse cx="95" cy="66" rx="22" ry="23" fill="#FDDCB5"/>
+            <!-- Hair front overlap -->
+            <path d="M73,52 Q73,36 95,33 Q117,36 117,52" fill="#F472B6"/>
+            <!-- Hair highlight -->
+            <ellipse cx="83" cy="38" rx="11" ry="8" fill="#FBCFE8" opacity="0.65"/>
+            <!-- Headband -->
+            <path d="M73,53 Q95,48 117,53" stroke="#DB2777" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <!-- Headband star -->
+            <text x="89" y="57" font-size="8" fill="#FDE68A" text-anchor="middle">&#x2726;</text>
+
+            <!-- Eyebrows -->
+            <path d="M82,56 Q87,53 91,55" stroke="#7C2D12" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <path d="M99,55 Q103,53 108,56" stroke="#7C2D12" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+            <!-- Eyes - green glowing -->
+            <ellipse cx="87" cy="63" rx="4.5" ry="4.5" fill="#064E3B"/>
+            <ellipse cx="103" cy="63" rx="4.5" ry="4.5" fill="#064E3B"/>
+            <ellipse cx="87" cy="63" rx="3" ry="3.2" fill="#10B981"/>
+            <ellipse cx="103" cy="63" rx="3" ry="3.2" fill="#10B981"/>
+            <ellipse cx="87" cy="63" rx="1.4" ry="1.6" fill="#022C22"/>
+            <ellipse cx="103" cy="63" rx="1.4" ry="1.6" fill="#022C22"/>
+            <circle cx="88.5" cy="61.5" r="1.1" fill="white"/>
+            <circle cx="104.5" cy="61.5" r="1.1" fill="white"/>
+            <!-- Eye glow ring -->
+            <ellipse cx="87" cy="63" rx="5.5" ry="5.5" fill="none" stroke="rgba(52,211,153,0.5)" stroke-width="1"/>
+            <ellipse cx="103" cy="63" rx="5.5" ry="5.5" fill="none" stroke="rgba(52,211,153,0.5)" stroke-width="1"/>
+
+            <!-- Nose -->
+            <path d="M92,71 Q95,73.5 98,71" stroke="#D97706" stroke-width="1" fill="none"/>
+            <!-- Smile -->
+            <path d="M88,77 Q95,82 102,77" stroke="#C2410C" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <!-- Blush -->
+            <ellipse cx="78" cy="70" rx="7" ry="4.5" fill="rgba(251,113,133,0.38)"/>
+            <ellipse cx="112" cy="70" rx="7" ry="4.5" fill="rgba(251,113,133,0.38)"/>
+
+            <!-- Neck -->
+            <rect x="88" y="88" width="14" height="11" rx="4" fill="#FDDCB5"/>
+
+            <!-- Body robe -->
+            <path d="M62,98 Q72,88 88,87 L95,94 L102,87 Q118,88 128,98 L134,150 Q95,158 56,150 Z" fill="#5B21B6"/>
+            <!-- Robe neckline -->
+            <path d="M88,87 L95,97 L102,87" fill="#7C3AED" opacity="0.65"/>
+            <!-- Robe detail lines -->
+            <path d="M76,104 Q84,97 95,99 Q106,97 114,104" fill="none" stroke="#7C3AED" stroke-width="1.2" opacity="0.5"/>
+            <path d="M70,120 Q95,114 120,120" fill="none" stroke="#7C3AED" stroke-width="1" opacity="0.35"/>
+            <!-- Robe star decoration -->
+            <text x="88" y="115" font-size="9" fill="#A78BFA" opacity="0.7">&#x2726;</text>
+
+            <!-- Left arm -->
+            <path d="M68,106 Q50,100 34,114" stroke="#4C1D95" stroke-width="15" stroke-linecap="round" fill="none"/>
+            <path d="M68,106 Q50,100 34,114" stroke="#6D28D9" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <!-- Left hand -->
+            <ellipse cx="31" cy="115" rx="7" ry="6" fill="#FDDCB5"/>
+            <!-- Left sparkle -->
+            <text x="20" y="120" font-size="13" fill="rgba(167,139,250,0.85)">&#x2728;</text>
+
+            <!-- Right arm -->
+            <path d="M122,106 Q140,100 156,114" stroke="#4C1D95" stroke-width="15" stroke-linecap="round" fill="none"/>
+            <path d="M122,106 Q140,100 156,114" stroke="#6D28D9" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <!-- Right hand -->
+            <ellipse cx="159" cy="115" rx="7" ry="6" fill="#FDDCB5"/>
+            <!-- Right sparkle -->
+            <text x="153" y="120" font-size="13" fill="rgba(167,139,250,0.85)">&#x2728;</text>
+
+            <!-- Robe bottom decoration dots -->
+            <circle cx="87" cy="108" r="2" fill="#A78BFA" opacity="0.7"/>
+            <circle cx="103" cy="108" r="2" fill="#A78BFA" opacity="0.7"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Crystal cube -->
+      <div class="crystal-wrap">
+        <div class="crystal-cube">
+          <span class="crystal-txt" id="crystalTxt">x150</span>
+        </div>
+        <span class="crystal-label">&times;<span id="multVal">1</span></span>
+      </div>
+    </div><!-- /scene -->
+
+    <!-- Reset zone -->
+    <div class="mia-reset-zone">
+      <span class="gem-deco">&#x1F48E;</span>
+      <button class="reset-btn" id="btnReset" onclick="doReset()">
+        <div class="rb1">Reset</div>
+        <div class="rb2">&#x1F3B4; <span id="p-resetcost">15</span></div>
+      </button>
+      <span class="gem-deco">&#x1F48E;</span>
+    </div>
+
+    <!-- Cost bar -->
+    <div class="mia-cost-bar">
+      <span>Current cost: &nbsp;<strong id="p-cost">1</strong>&nbsp; &#x1F3B4;</span>
+      <div class="cost-divider"></div>
+      <span>Current multiplier: &nbsp;<strong id="p-mult-display">&times;1</strong></span>
+    </div>
+
+    <!-- ORB GRID 3-4-3 -->
+    <div class="mia-orbs" id="poolGrid"></div>
+
+    <!-- Buttons -->
+    <div class="mia-actions">
+      <button class="btn btn-draw" id="btnDraw" onclick="doDraw()">&#x26A1; Draw</button>
+      <button class="btn btn-auto" id="btnAuto" onclick="toggleAuto()">&#x25B6; Auto-Play</button>
+    </div>
+  </div><!-- /mia-window -->
+
+  <div class="slbl" style="margin-top:10px">Reveal Log</div>
+  <div class="rev-log" id="playLog"><div style="color:var(--muted)">Click an orb or press Draw to begin&hellip;</div></div>
+  <div class="coin-btns">
+    <button class="cbtn cbtn-pur" onclick="addTokens(50)">+50 &#x1F3B4;</button>
+    <button class="cbtn cbtn-pur" onclick="addTokens(100)">+100 &#x1F3B4;</button>
+    <button class="cbtn cbtn-pur" onclick="addTokens(250)">+250 &#x1F3B4;</button>
+    <button class="cbtn cbtn-gold" onclick="addTokens(750)">+750 &#x1F3B4;</button>
+  </div>
+</div><!-- /left col -->
+
+<!-- Sidebar -->
+<div style="display:flex;flex-direction:column;gap:11px;">
+  <div class="panel">
+    <div class="ptitle">Session Stats</div>
+    <div class="stat-row"><span class="sk">Tokens Spent</span><span class="sv gold" id="s-spent">0</span></div>
+    <div class="stat-row"><span class="sk">Resets Done</span><span class="sv ice" id="s-resets">0</span></div>
+    <div class="stat-row"><span class="sk">Draws Made</span><span class="sv" id="s-draws">0</span></div>
+    <div class="stat-row"><span class="sk">Grand Prizes</span><span class="sv gold" id="s-gp-stat">0</span></div>
+    <div class="stat-row"><span class="sk">Other Prizes</span><span class="sv grn" id="s-other">0</span></div>
+    <div class="stat-row"><span class="sk">Multipliers Hit</span><span class="sv pur" id="s-mult">0</span></div>
+    <div class="stat-row"><span class="sk">Tokens / GP</span><span class="sv" id="s-tgp">&mdash;</span></div>
+    <div class="stat-row"><span class="sk">GP Probability</span><span class="sv" id="p-gpprob" style="color:#A78BFA">1.79%</span></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">Round Costs</div>
+    <table class="cost-tbl" id="costTable"></table>
+    <p class="hint" style="margin-top:5px;">Reset cost drops the further you play. Win = free reset.</p>
+  </div>
+</div>
+</div><!-- /two-col -->
+</div><!-- /tab-play -->
+
+<!-- OPTIMIZER TAB -->
+<div id="tab-optimize" style="display:none;">
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="ptitle">Configuration</div>
+    <div class="opt-controls">
+      <div><label>Total Budget (Tokens)</label><input type="number" id="o-budget" value="750" min="10" max="5000"></div>
+      <div><label>Simulations per Strategy</label><input type="number" id="o-sims" value="2000" min="500" max="50000"></div>
+      <div style="display:flex;align-items:flex-end;"><button class="btn btn-draw" style="flex:1;min-width:unset;" onclick="runOptimizer()">&#x1F680; Run Optimizer</button></div>
+    </div>
+    <div id="progWrap" style="display:none;">
+      <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-lbl" id="progLbl">Initializing&hellip;</div>
+    </div>
+  </div>
+  <div class="best-banner" id="bestBanner">
+    <h3>&#x1F3AF; Optimal Strategy Found</h3>
+    <div class="bname" id="bestName">&mdash;</div>
+    <div class="bsub" id="bestSub">&mdash;</div>
+  </div>
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="ptitle">Strategy Types</div>
+    <div class="strat-pills">
+      <div class="spill"><h4>Reset@N (hard stop)</h4><p>Stop immediately after round N, even if that outcome was a multiplier.</p></div>
+      <div class="spill"><h4>Reset@N</h4><p>Play to round N; if N was a multiplier, keep going until next prize.</p></div>
+      <div class="spill"><h4>Reset@N chase Px+</h4><p>After round N, keep going until all Px+ multipliers are gone then stop after next prize.</p></div>
+      <div class="spill"><h4>Reset@N or no Px+</h4><p>Stop after next prize once you hit round N <em>or</em> no Px+ multipliers remain.</p></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="ptitle">Grand Prize Efficiency by Strategy</div>
+    <div class="hint">Run the optimizer to populate this chart.</div>
+    <div class="chart-scroll"><div class="chart-bars" id="chartBars"></div></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">Detailed Strategy Analysis</div>
+    <div class="tbl-wrap">
+      <table class="atbl" id="aTable">
+        <thead><tr>
+          <th onclick="sortTable(0)">Strategy</th>
+          <th onclick="sortTable(1)">Grand Prizes</th>
+          <th onclick="sortTable(2)">Tokens / GP</th>
+          <th onclick="sortTable(3)">Other Prizes</th>
+          <th onclick="sortTable(4)">Tokens / Other</th>
+        </tr></thead>
+        <tbody id="aBody"><tr><td colspan="5" style="color:var(--muted);padding:18px;">Run optimizer to populate.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- GUIDE TAB -->
+<div id="tab-guide" style="display:none;">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div class="panel">
+      <div class="ptitle">Pool Composition</div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:.72rem;">
+        <div style="display:flex;justify-content:space-between;padding:7px;background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.15);border-radius:7px;"><span style="color:var(--c0)">&#x2B1C; Pool 1 (Common &times;3)</span><span>19.95% each</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.15);border-radius:7px;"><span style="color:var(--c1)">&#x1F49A; Pool 2 (Uncommon &times;2)</span><span>7.67% each</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.15);border-radius:7px;"><span style="color:var(--c2)">&#x1F499; Pool 3 (Rare &times;1)</span><span>7.67% &middot; 4.84%&#x2192;&times;3</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.15);border-radius:7px;"><span style="color:var(--c2)">&#x1F499; Pool 4 (Rare &times;1)</span><span>9.21% &middot; always &times;2</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.15);border-radius:7px;"><span style="color:var(--c3)">&#x1F49C; Pool 5 (Epic &times;1)</span><span>3.07%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.15);border-radius:7px;"><span style="color:var(--c3)">&#x1F49C; Pool 6 (Epic &times;1)</span><span>3.07% &middot; 5.88%&#x2192;&times;4, 5.92%&#x2192;&times;5</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:7px;"><span style="color:var(--gold)">&#x1F451; Grand Prize &times;1</span><span>1.79% base</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Round &amp; Reset Costs</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.65rem;"><thead><tr>
+        <th style="padding:4px;border:1px solid var(--border);background:rgba(30,48,80,.4)">Round</th>
+        <th style="padding:4px;border:1px solid var(--border);background:rgba(30,48,80,.4)">Draw &#x1F3B4;</th>
+        <th style="padding:4px;border:1px solid var(--border);background:rgba(30,48,80,.4)">Reset &#x1F3B4;</th>
+      </tr></thead><tbody id="guideTable"></tbody></table>
+      <p class="hint" style="margin-top:7px;">Grand prize win = <strong style="color:var(--green)">free reset</strong>.</p>
+    </div>
+    <div class="panel">
+      <div class="ptitle">How Multipliers Work</div>
+      <ul style="font-size:.72rem;color:var(--muted);line-height:1.75;padding-left:14px;">
+        <li>Pool 4 always acts as &times;2 when drawn.</li>
+        <li>Pool 3 has 4.84% chance of being &times;3.</li>
+        <li>Pool 6 has ~5.88% chance of &times;4, ~5.92% of &times;5.</li>
+        <li>Multipliers <strong style="color:var(--frost)">stack</strong> and apply to the <em>next prize</em>.</li>
+        <li>Grand prize + &times;3 pending = 3 grand prizes won!</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="ptitle">F2P Tips</div>
+      <ul style="font-size:.72rem;color:var(--muted);line-height:1.75;padding-left:14px;">
+        <li>Save tokens until the last day or a double-event window.</li>
+        <li>Run the Optimizer with your real budget to find the best strategy.</li>
+        <li>Never hard-stop after a multiplier draw &mdash; you lose the pending bonus.</li>
+        <li>Early rounds (1&ndash;4) cost the least; reset cost drops the further you play.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+<div id="toast"></div>
+<script>
+const INITIAL_POOLS={
+  pool1:{count:3,itemProb:19.95,tier:0,emoji:'\u{1F33E}',name:'Resources',label:'Common'},
+  pool2:{count:2,itemProb:7.67,tier:1,emoji:'\u23F1\uFE0F',name:'Speedup 1h',label:'Uncommon'},
+  pool3:{count:1,itemProb:7.67,tier:2,emoji:'\u26A1',name:'Speedup 8h',label:'Rare'},
+  pool4:{count:1,itemProb:9.21,tier:2,emoji:'\u{1F501}',name:'\u00D72 Multiplier',label:'Rare Mult'},
+  pool5:{count:1,itemProb:3.07,tier:3,emoji:'\u{1F9EC}',name:'Hero Shard',label:'Epic'},
+  pool6:{count:1,itemProb:3.07,tier:3,emoji:'\u{1F4AB}',name:'Mult Chance',label:'Epic Mult'},
+  grandPrize:{count:1,itemProb:1.79,tier:4,emoji:'\u{1F451}',name:'Grand Prize!',label:'GRAND'}
+};
+const ROUND_COSTS=[0,1,2,3,4,6,8,12,15,20,25];
+const RESET_COSTS=[0,15,14,13,10,6,5,4,3,2,1,0];
+function getCumulativeCost(r){let t=0;for(let i=1;i<=r;i++)t+=ROUND_COSTS[i];return t;}
+
+class GameState{
+  constructor(){this.reset();}
+  reset(){
+    this.pools=JSON.parse(JSON.stringify(INITIAL_POOLS));
+    this.totalItems=Object.values(this.pools).reduce((s,p)=>s+p.count,0);
+    this.round=1;this.grandPrizeWon=false;this.pendingMultiplier=0;
+    this.multiplierConfig={pool3:{isMultiplier:Math.random()*100<4.84,value:3},pool4:{isMultiplier:true,value:2},pool6:{isMultiplier:false,value:0}};
+    const r6=Math.random()*100;
+    if(r6<5.88)this.multiplierConfig.pool6={isMultiplier:true,value:4};
+    else if(r6<5.88+5.92)this.multiplierConfig.pool6={isMultiplier:true,value:5};
+    this.remainingMultiplierPools=0;this.remainingMultiplierPools3Plus=0;this.remainingMultiplierPools4Plus=0;this.remainingMultiplierPools5Plus=0;
+    if(this.multiplierConfig.pool3.isMultiplier&&this.pools.pool3.count>0){this.remainingMultiplierPools++;this.remainingMultiplierPools3Plus++;}
+    if(this.multiplierConfig.pool4.isMultiplier&&this.pools.pool4.count>0)this.remainingMultiplierPools++;
+    if(this.multiplierConfig.pool6.isMultiplier&&this.pools.pool6.count>0){this.remainingMultiplierPools++;this.remainingMultiplierPools3Plus++;this.remainingMultiplierPools4Plus++;if(this.multiplierConfig.pool6.value>=5)this.remainingMultiplierPools5Plus++;}
+  }
+  getCurrentProbabilities(){const p={};let t=0;for(const[k,v]of Object.entries(this.pools)){p[k]=v.count>0?v.itemProb*v.count:0;t+=p[k];}if(t>0)for(const k in p)p[k]=p[k]/t*100;return p;}
+  getGrandPrizeProbability(){if(!this.pools.grandPrize.count)return 0;return this.getCurrentProbabilities().grandPrize||0;}
+  getRemainingMultiplierPools(m){if(m>=5)return this.remainingMultiplierPools5Plus;if(m>=4)return this.remainingMultiplierPools4Plus;if(m>=3)return this.remainingMultiplierPools3Plus;return this.remainingMultiplierPools;}
+  drawItem(forcePool){
+    if(this.totalItems===0||this.grandPrizeWon)return null;
+    let key;
+    if(forcePool&&this.pools[forcePool]&&this.pools[forcePool].count>0){key=forcePool;}
+    else{const probs=this.getCurrentProbabilities();const rand=Math.random()*100;let cum=0;for(const[k,pool]of Object.entries(this.pools)){if(!pool.count)continue;cum+=probs[k];if(rand<=cum){key=k;break;}}}
+    if(!key)return null;
+    const pool=this.pools[key];pool.count--;this.totalItems--;
+    const result={pool:key,type:'prize',multiplierGained:0,multiplierApplied:0};
+    const mc=this.multiplierConfig[key];
+    if(mc&&mc.isMultiplier){this.pendingMultiplier+=mc.value;result.type='multiplier';result.multiplierGained=mc.value;this.remainingMultiplierPools=Math.max(0,this.remainingMultiplierPools-1);if(mc.value>=3)this.remainingMultiplierPools3Plus=Math.max(0,this.remainingMultiplierPools3Plus-1);if(mc.value>=4)this.remainingMultiplierPools4Plus=Math.max(0,this.remainingMultiplierPools4Plus-1);if(mc.value>=5)this.remainingMultiplierPools5Plus=Math.max(0,this.remainingMultiplierPools5Plus-1);}
+    if(result.type==='prize'){result.multiplierApplied=this.pendingMultiplier>0?this.pendingMultiplier:1;if(key==='grandPrize')this.grandPrizeWon=true;this.pendingMultiplier=0;}
+    this.round++;return result;
+  }
+}
+
+let game=new GameState(),tokens=100,autoTimer=null,autoPlaying=false;
+let session={spent:0,resets:0,draws:0,gp:0,other:0,mult:0};
+let cardSlots=[],drawnSlots={};
+let timerSecs=18*3600,timerInt=null;
+
+function buildCardSlots(){
+  const slots=[];
+  for(const k of Object.keys(INITIAL_POOLS))for(let i=0;i<INITIAL_POOLS[k].count;i++)slots.push(k);
+  for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
+  cardSlots=slots;drawnSlots={};
+}
+
+function initPlay(){game.reset();buildCardSlots();renderGrid();renderCostTable();updatePlayUI();clearLog();if(timerInt)clearInterval(timerInt);timerInt=setInterval(()=>{if(timerSecs>0)timerSecs--;const h=Math.floor(timerSecs/3600),m=Math.floor((timerSecs%3600)/60),s=timerSecs%60;document.getElementById('p-timer').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;},1000);}
+
+function renderGrid(){
+  const g=document.getElementById('poolGrid');g.innerHTML='';
+  const rows=[cardSlots.slice(0,3),cardSlots.slice(3,7),cardSlots.slice(7,10)];
+  const base=[0,3,7];
+  rows.forEach((row,ri)=>{
+    const div=document.createElement('div');div.className='orb-row';
+    if(ri===2){const srch=document.createElement('div');srch.className='orb-search';srch.title='Inspect orbs';srch.textContent='\uD83D\uDD0D';div.appendChild(srch);}
+    row.forEach((poolKey,ci)=>{
+      const idx=base[ri]+ci;
+      const orb=document.createElement('div');orb.className='orb';orb.id='orb-'+idx;
+      orb.onclick=()=>drawSpecific(idx,poolKey);
+      div.appendChild(orb);
+    });
+    g.appendChild(div);
+  });
+}
+
+function renderCostTable(){
+  const tbl=document.getElementById('costTable');
+  let h='<tr><th>Rnd</th>';for(let i=1;i<=10;i++)h+=`<th>${i}</th>`;h+='</tr><tr><th>Cost</th>';for(let i=1;i<=10;i++)h+=`<td id="ct-${i}">${ROUND_COSTS[i]}</td>`;h+='</tr>';
+  tbl.innerHTML=h;
+  const gt=document.getElementById('guideTable');
+  if(gt){let r='';for(let i=1;i<=10;i++)r+=`<tr><td style="padding:4px;border:1px solid var(--border)">${i}</td><td style="padding:4px;border:1px solid var(--border);color:var(--gold)">${ROUND_COSTS[i]}</td><td style="padding:4px;border:1px solid var(--border);color:var(--ice)">${RESET_COSTS[i]}</td></tr>`;gt.innerHTML=r;}
+}
+
+function updatePlayUI(){
+  const r=game.round;
+  document.getElementById('p-tokens').textContent=tokens;
+  document.getElementById('p-round').textContent=r<=10?r:'--';
+  document.getElementById('p-remaining').textContent=game.totalItems;
+  document.getElementById('p-gp').textContent=session.gp;
+  document.getElementById('p-cost').textContent=r<=10?ROUND_COSTS[r]:'--';
+  document.getElementById('p-resetcost').textContent=RESET_COSTS[Math.min(r,11)];
+  document.getElementById('p-gpprob').textContent=game.getGrandPrizeProbability().toFixed(2)+'%';
+  const mv=game.pendingMultiplier||1;
+  document.getElementById('p-mult-display').textContent='\u00D7'+mv;
+  document.getElementById('multVal').textContent=mv;
+  const ct=document.getElementById('crystalTxt');if(ct)ct.textContent='x'+(game.pendingMultiplier>0?game.pendingMultiplier*150:150);
+  const mp=document.getElementById('multPending');
+  if(game.pendingMultiplier>0){mp.classList.remove('hidden');document.getElementById('multBadge').textContent='\u00D7'+game.pendingMultiplier;}
+  else mp.classList.add('hidden');
+  document.getElementById('s-spent').textContent=session.spent;
+  document.getElementById('s-resets').textContent=session.resets;
+  document.getElementById('s-draws').textContent=session.draws;
+  document.getElementById('s-gp-stat').textContent=session.gp;
+  document.getElementById('s-other').textContent=session.other;
+  document.getElementById('s-mult').textContent=session.mult;
+  document.getElementById('s-tgp').textContent=session.gp>0?(session.spent/session.gp).toFixed(1):'--';
+  document.getElementById('btnDraw').disabled=!(r<=10&&game.totalItems>0&&!game.grandPrizeWon&&tokens>=ROUND_COSTS[r]);
+  document.getElementById('btnReset').disabled=!(tokens>=RESET_COSTS[Math.min(r,11)]);
+  for(let i=1;i<=10;i++){const el=document.getElementById('ct-'+i);if(el)el.className=(i===r)?'cur':'';}
+}
+
+function findUndrawnSlot(pk){for(let i=0;i<cardSlots.length;i++)if(cardSlots[i]===pk&&!drawnSlots[i])return i;return -1;}
+
+function openOrb(idx,outcome){
+  drawnSlots[idx]=outcome;
+  const orb=document.getElementById('orb-'+idx);if(!orb)return;
+  orb.classList.add('orb-open');orb.onclick=null;
+  const info=INITIAL_POOLS[outcome.pool];
+  const isMult=outcome.type==='multiplier';
+  const tc=isMult?'tm':'t'+info.tier;
+  const mt=outcome.multiplierGained>0?`<div class="pc-tag">\u00D7${outcome.multiplierGained} MULT</div>`:'';
+  const ma=(!isMult&&outcome.multiplierApplied>1)?`<div class="pc-tag">\u00D7${outcome.multiplierApplied}</div>`:'';
+  orb.innerHTML=`<div class="prize-card ${tc}"><div class="pc-emoji">${info.emoji}</div><div class="pc-name">${info.name}</div>${mt}${ma}</div>`;
+}
+
+function doDraw(forcePool,forceSlotIdx){
+  const r=game.round;if(r>10||!game.totalItems||game.grandPrizeWon)return;
+  const cost=ROUND_COSTS[r];if(tokens<cost){showToast('Not enough tokens! \u{1F3B4}');return;}
+  tokens-=cost;session.spent+=cost;session.draws++;
+  const outcome=game.drawItem(forcePool);if(!outcome)return;
+  const si=(forceSlotIdx!==undefined)?forceSlotIdx:findUndrawnSlot(outcome.pool);
+  if(si>=0)openOrb(si,outcome);
+  if(outcome.type==='multiplier'){session.mult++;addLog('\uD83D\uDD2E Multiplier \u00D7'+outcome.multiplierGained+' \u2014 pending for next prize','M');}
+  else if(outcome.pool==='grandPrize'){session.gp+=outcome.multiplierApplied;addLog('\uD83D\uDC51 GRAND PRIZE! \u00D7'+outcome.multiplierApplied+' \u2014 '+outcome.multiplierApplied+' prize(s) won!',4);showToast('\uD83C\uDF89 Grand Prize \u00D7'+outcome.multiplierApplied+'!');setTimeout(doFreeReset,900);}
+  else{session.other++;const info=INITIAL_POOLS[outcome.pool];const ms=outcome.multiplierApplied>1?' (\u00D7'+outcome.multiplierApplied+')':'';addLog(info.emoji+' '+info.name+ms,info.tier);}
+  updatePlayUI();
+}
+
+function drawSpecific(idx,poolKey){if(drawnSlots[idx])return;if(!game.pools[poolKey]||!game.pools[poolKey].count)return;doDraw(poolKey,idx);}
+
+function doReset(){const r=game.round;const c=RESET_COSTS[Math.min(r,11)];if(tokens<c){showToast('Not enough tokens! \u{1F3B4}');return;}tokens-=c;session.spent+=c;session.resets++;game.reset();buildCardSlots();renderGrid();clearLog();addLog('\u21BA Board reset','M');updatePlayUI();}
+function doFreeReset(){game.reset();buildCardSlots();renderGrid();addLog('\u21BA Free reset (Grand Prize won)','M');updatePlayUI();}
+
+function toggleAuto(){autoPlaying=!autoPlaying;const btn=document.getElementById('btnAuto');btn.textContent=autoPlaying?'\u23F9 Stop':'\u25B6 Auto-Play';if(autoPlaying)runAutoStep();else if(autoTimer)clearTimeout(autoTimer);}
+function runAutoStep(){if(!autoPlaying)return;const r=game.round;if(r<=10&&game.totalItems>0&&!game.grandPrizeWon&&tokens>=ROUND_COSTS[r]){doDraw();autoTimer=setTimeout(runAutoStep,380);}else{const rc=RESET_COSTS[Math.min(r,11)];if(tokens>=rc&&!game.grandPrizeWon){doReset();autoTimer=setTimeout(runAutoStep,500);}else{autoPlaying=false;document.getElementById('btnAuto').textContent='\u25B6 Auto-Play';showToast('Auto stopped \u2014 insufficient tokens');}}}
+
+function addLog(msg,tier){const log=document.getElementById('playLog');if(log.children.length===1&&log.firstChild.style&&log.firstChild.style.color)log.innerHTML='';const row=document.createElement('div');row.className='log-row';let bc='lb0',bt='COMMON';if(tier==='M'){bc='lbM';bt='MULT';}else if(tier===4){bc='lb4';bt='GRAND';}else if(tier===3){bc='lb3';bt='EPIC';}else if(tier===2){bc='lb2';bt='RARE';}else if(tier===1){bc='lb1';bt='UNCOMM';}row.innerHTML=`<span class="lbadge ${bc}">${bt}</span><span>${msg}</span>`;log.prepend(row);}
+function clearLog(){document.getElementById('playLog').innerHTML='<div style="color:var(--muted)">New board started\u2026</div>';}
+function addTokens(n){tokens+=n;updatePlayUI();showToast('+'+n+' tokens added \u{1F3B4}');}
+
+// OPTIMIZER
+function buildStrategies(){const s=[];for(let r=4;r<=9;r++)s.push({id:'rH'+r,type:'reset_round',resetRound:r,label:'Reset@'+r+' (hard stop)',shortLabel:'R'+r+'H'});for(let r=4;r<=9;r++)s.push({id:'r'+r,type:'reset_round_finish_multiplier',resetRound:r,label:'Reset@'+r,shortLabel:'R'+r});s.push({id:'win',type:'play_until_win',label:'Play until win',shortLabel:'Win'});const th=[{min:2,label:'2x+'},{min:3,label:'3x+'},{min:4,label:'4x+'},{min:5,label:'5x+'}];for(let r=2;r<=8;r++)th.forEach(t=>s.push({id:'c'+r+'x'+t.min,type:'reset_round_finish_multiplier_chase',resetRound:r,chaseThreshold:t.min,label:'Reset@'+r+' chase '+t.label,shortLabel:'R'+r+'C'+t.min}));for(let r=2;r<=9;r++)th.forEach(t=>s.push({id:'o'+r+'x'+t.min,type:'reset_round_finish_multiplier_or_no_threshold',resetRound:r,chaseThreshold:t.min,label:'Reset@'+r+' or no '+t.label,shortLabel:'R'+r+'O'+t.min}));return s;}
+function shouldStop(s,rp,out,g){if(s.type==='reset_round')return rp>=s.resetRound;if(s.type==='reset_round_finish_multiplier')return rp>=s.resetRound&&out.type==='prize';if(s.type==='play_until_win')return false;if(s.type==='reset_round_finish_multiplier_chase')return rp>=s.resetRound&&out.type==='prize'&&g.getRemainingMultiplierPools(s.chaseThreshold)===0;if(s.type==='reset_round_finish_multiplier_or_no_threshold')return out.type==='prize'&&(rp>=s.resetRound||g.getRemainingMultiplierPools(s.chaseThreshold)===0);return false;}
+function simStrategy(strategy,budget,N){let totalGP=0,totalSpent=0,totalOther=0;for(let sim=0;sim<N;sim++){let g=new GameState(),rem=budget,bu=0,sess=0;while(rem>0&&sess<2000){sess++;let rp=0;if(rem<ROUND_COSTS[g.round])break;while(g.round<=10&&!g.grandPrizeWon&&g.pools.grandPrize.count>0){const nc=ROUND_COSTS[g.round];if(rem<nc)break;const out=g.drawItem();if(!out)break;rem-=ROUND_COSTS[g.round-1];bu+=ROUND_COSTS[g.round-1];rp++;if(out.type==='prize'&&out.pool==='grandPrize'){totalGP+=(out.multiplierApplied||1);g.reset();break;}else if(out.type==='prize')totalOther++;if(shouldStop(strategy,rp,out,g))break;}if(!g.grandPrizeWon&&rem>0&&g.pools.grandPrize.count>0){const rc=RESET_COSTS[Math.min(g.round,11)];if(rem>=rc){rem-=rc;bu+=rc;g.reset();}else break;}else if(!g.pools.grandPrize.count||g.round>10)g.reset();if(rem<=0)break;}totalSpent+=bu;}const avgGP=totalGP/N,avgOther=totalOther/N;return{avgGP,efficiency:avgGP/budget,tokensPerGP:totalGP>0?totalSpent/totalGP:Infinity,avgOther,tokensPerOther:totalOther>0?totalSpent/totalOther:Infinity};}
+let sortState={col:null,dir:-1};
+async function runOptimizer(){const budget=parseInt(document.getElementById('o-budget').value)||750;const N=parseInt(document.getElementById('o-sims').value)||2000;document.getElementById('progWrap').style.display='block';const strats=buildStrategies(),results=[];for(let i=0;i<strats.length;i++){const s=strats[i];document.getElementById('progFill').style.width=((i+1)/strats.length*100)+'%';document.getElementById('progLbl').textContent='Testing: '+s.label+' ('+(i+1)+'/'+strats.length+')...';await new Promise(r=>setTimeout(r,0));const mc=s.resetRound?getCumulativeCost(s.resetRound):ROUND_COSTS[1];if(s.resetRound&&budget<mc)results.push({...s,avgGP:0,efficiency:0,tokensPerGP:Infinity,avgOther:0,tokensPerOther:Infinity,impossible:true});else{const r=simStrategy(s,budget,N);results.push({...s,...r,impossible:false});}}document.getElementById('progWrap').style.display='none';renderOptimizerResults(results,budget);}
+function renderOptimizerResults(results,budget){const possible=results.filter(r=>!r.impossible);const best=possible.reduce((a,b)=>b.avgGP>a.avgGP?b:a);const bb=document.getElementById('bestBanner');bb.style.display='block';document.getElementById('bestName').textContent=best.label;document.getElementById('bestSub').textContent='Expected Grand Prizes: '+best.avgGP.toFixed(2)+'  \u00B7  Avg Tokens/GP: '+best.tokensPerGP.toFixed(1)+'  \u00B7  Budget: '+budget;const maxGP=Math.max(...results.map(r=>r.avgGP),0.01);const colors=results.map(r=>r.id===best.id?'#4ADE80':r.impossible?'#F87171':'#7C3AED');document.getElementById('chartBars').innerHTML=results.map((r,i)=>{const h=Math.max((r.avgGP/maxGP)*140,r.impossible?0:2);return'<div class="cbar-wrap"><div class="cbar'+(r.id===best.id?' best-bar':'')+'" style="height:'+h+'px;background:'+colors[i]+';"><div class="cbar-val" style="color:'+colors[i]+'">'+(r.impossible?'\u00D7':r.avgGP.toFixed(2))+'</div></div><div class="cbar-lbl">'+r.shortLabel+'</div></div>';}).join('');window._optResults=results;window._optBest=best;renderTable(results,best);}
+function renderTable(results,best){document.getElementById('aBody').innerHTML=results.map(r=>'<tr class="'+(r.id===best.id?'best-row':'')+' '+(r.impossible?'imp-row':'')+'"><td style="text-align:left">'+r.label+'</td><td>'+(r.impossible?'IMPOSSIBLE':r.avgGP.toFixed(2))+'</td><td>'+(r.impossible||!isFinite(r.tokensPerGP)?'N/A':r.tokensPerGP.toFixed(1))+'</td><td>'+(r.impossible?'N/A':r.avgOther.toFixed(2))+'</td><td>'+(r.impossible||!isFinite(r.tokensPerOther)?'N/A':r.tokensPerOther.toFixed(1))+'</td></tr>').join('');}
+function sortTable(col){if(!window._optResults)return;const dir=sortState.col===col?-sortState.dir:(col===0?1:-1);sortState={col,dir};document.querySelectorAll('#aTable th').forEach((h,i)=>{h.classList.remove('sorted-asc','sorted-desc');if(i===col)h.classList.add(dir>0?'sorted-asc':'sorted-desc');});const sorted=[...window._optResults].sort((a,b)=>{if(col===0)return dir*a.label.localeCompare(b.label);const keys=[null,'avgGP','tokensPerGP','avgOther','tokensPerOther'];const av=a.impossible?-Infinity:a[keys[col]];const bv=b.impossible?-Infinity:b[keys[col]];return dir*(av-bv);});renderTable(sorted,window._optBest);}
+
+function switchTab(name){['play','optimize','guide'].forEach(t=>document.getElementById('tab-'+t).style.display=t===name?'block':'none');document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['play','optimize','guide'][i]===name));}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+function spawnSnow(){const l=document.getElementById('snow');for(let i=0;i<26;i++){const f=document.createElement('div');f.className='flake';f.textContent=['\u2744','\u2726','\u00B7','\u2745'][i%4];f.style.left=Math.random()*100+'vw';f.style.fontSize=(7+Math.random()*8)+'px';f.style.animationDuration=(10+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*22)+'s';l.appendChild(f);}}
+
+spawnSnow();
+initPlay();
+</script>
+</body>
+</html>
